@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import 'screens/home_screen.dart';
 
-void main() {
+Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
+  await JustAudioBackground.init(
+    androidNotificationChannelId: 'com.pulse.music.channel.audio',
+    androidNotificationChannelName: 'PULSE music playback',
+    androidNotificationChannelDescription: 'Controls for music playing on PULSE',
+    androidNotificationOngoing: true,
+  );
   runApp(const PulseApp());
 }
 
