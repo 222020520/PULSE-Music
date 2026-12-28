@@ -1,16 +1,32 @@
 import 'package:just_audio/just_audio.dart';
+import 'package:just_audio_background/just_audio_background.dart';
 import '../models/song.dart';
 
 class AudioPlayerService {
   final AudioPlayer player = AudioPlayer();
   List<LocalSong> queue = [];
-  int currentIndex = -1;
 
   Future<void> playAt(List<LocalSong> songs, int index) async {
     if (songs.isEmpty || index < 0 || index >= songs.length) return;
+
     queue = List.of(songs);
-    currentIndex = index;
-    await player.setFilePath(queue[index].path);
+    final sources = queue.map((song) {
+      return AudioSource.uri(
+        Uri.file(song.path),
+        tag: MediaItem(
+          id: song.id.toString(),
+          title: song.title,
+          artist: song.artist,
+          album: song.album,
+        ),
+      );
+    }).toList();
+
+    await player.setAudioSource(
+      ConcatenatingAudioSource(children: sources),
+      initialIndex: index,
+      initialPosition: Duration.zero,
+    );
     await player.play();
   }
 
@@ -23,17 +39,15 @@ class AudioPlayerService {
   }
 
   Future<void> next() async {
-    if (queue.isEmpty) return;
-    currentIndex = (currentIndex + 1) % queue.length;
-    await player.setFilePath(queue[currentIndex].path);
-    await player.play();
+    if (player.hasNext) await player.seekToNext();
   }
 
   Future<void> previous() async {
-    if (queue.isEmpty) return;
-    currentIndex = currentIndex <= 0 ? queue.length - 1 : currentIndex - 1;
-    await player.setFilePath(queue[currentIndex].path);
-    await player.play();
+    if (player.hasPrevious) {
+      await player.seekToPrevious();
+    } else if (player.audioSource != null) {
+      await player.seek(Duration.zero);
+    }
   }
 
   Future<void> dispose() => player.dispose();
