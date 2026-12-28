@@ -33,8 +33,13 @@ class _HomeScreenState extends State<HomeScreen> {
     _audio.player.playerStateStream.listen((_) {
       if (mounted) setState(() {});
     });
-    _audio.player.currentIndexStream.listen((_) {
-      if (mounted) setState(() {});
+    _audio.player.currentIndexStream.listen((index) {
+      if (!mounted) return;
+      setState(() {
+        if (index != null && index >= 0 && index < _audio.queue.length) {
+          _current = _audio.queue[index];
+        }
+      });
     });
   }
 
